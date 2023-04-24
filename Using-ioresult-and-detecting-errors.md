@@ -23,7 +23,7 @@ else {
     cerr << "Error: " << res << endl;
 }
 ```
-The _ostream_ inserter '<<' for `result` detects whether the value is a success or error and prints the value appropriately.
+The _ostream_ inserter '<<' for `result` detects whether the value is a success or error and prints it appropriately.
 
 The success value type, `T` can be any type that has a default constructor, copy semantics, and an ostream inserter, and anything that make sense to be returned from a function would be appropriate, _except_ that is _should not_ be a `std::error_code` as that would make it difficult to distinguish between success and return value.
 
