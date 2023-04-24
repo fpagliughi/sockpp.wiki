@@ -29,9 +29,15 @@ The success value type, `T` can be any type that has a default constructor, copy
 
 Internally, the `result` contains both a success `T` value and a `std::error_code`. The error code is always valid, and determines if the result indicates a success or failure. A zero error code indicates the result was a success and the `T` value contains the successful return value of the operation. On a failure, the success value will be equal to the default `T` value,`T{}`. This is all internal to the object and should be considered implementation details that may change in the future.
 
-In the _sockpp_ library, the result is typically used for I/O operations that return an `int` value where an error is indicated by a value less-than zero, and a success by an amount greater-than zero. As such, a specialization of the result type `ioresult` is used by the library, defined as `result<int>`. For this, the low-level error integer "last error" is converted into a `std::error_code` whereas a value greater than zero is saved as the success return. 
+In the _sockpp_ library, the result is typically used for I/O operations that return an `int` value where an error is indicated by a value less-than zero, and a success by an amount greater-than zero. As such, a specialization of the result type `ioresult` is used by the library, defined as:
 
-Since failure values are definitive, the return codes can be compared directly against values of type `std::error_code` or, more likely, the portable error conditions represented by `std::errc`. For example we could do this:
+```
+using ioresult = result<int>;
+```
+
+For this, the low-level error integer "last error" is converted into a `std::error_code` whereas a value greater than zero is saved as the success return. 
+
+Since failure values are definitive, the result can be compared directly against values of type `std::error_code` or, more likely, the portable error conditions represented by `std::errc`. For example we could do this:
 ```
 while (true) {
     auto ret = sock.read_r(buf, BUF_LEN);
@@ -42,3 +48,13 @@ while (true) {
     // Handle successful read
 }
 ```
+
+You should always check for a successful return before getting or using the success `value()`. Although a non-default value is definitive of a successful return, there could be a valid value containing the default. 
+
+Therefore, it should be used something like:
+```
+auto ret = sock.read_r(buf, BUF_LEN);
+if (ret) {
+    int n = ret.value();    // 'n' guaranteed to be >= 0
+    process_buffer(buf, n);
+}
