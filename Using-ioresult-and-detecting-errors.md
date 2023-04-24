@@ -21,4 +21,10 @@ else {
     cerr << "Error: " << res << endl;
 }
 ```
-The _ostream_ inserter for `result
+The _ostream_ inserter '<<' for `result` detects whether the value is a success or error and prints the value appropriately.
+
+The success value type, `T` can be any type that has a default constructor, copy semantics, and an ostream inserter, and anything that make sense to be returned from a function would be appropriate, _except_ that is _should not_ be a `std::error_code` as that would make it difficult to distinguish between success and return value.
+
+Internally, the `result` contains both a success `T` value and a `std::error_code`. The error code is always valid, and determines if the result indicates a success or failure. A zero error code indicates the result was a success and the `T` value contains the successful return value of the operation. On a failure, the success value will be equal to the default `T` value,`T{}`. This is all internal to the object and should be considered implementation details that may change in the future.
+
+In the _sockpp_ library, the result is typically used for I/O operations that return an `int` value where an error is indicated by a value less-than zero, and a success by an amount greater-than zero. As such, a specialization of the result type `ioresult` is used by the library, defined as `result<int>`.
